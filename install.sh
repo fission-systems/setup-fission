@@ -46,9 +46,9 @@ curl -fsSL --retry 3 -o "${work}/${asset}.sha256" "${url}.sha256"
 
 want="$(awk '{print $1}' "${work}/${asset}.sha256" | tr 'A-F' 'a-f')"
 if command -v sha256sum >/dev/null 2>&1; then
-  got="$(sha256sum "${work}/${asset}" | awk '{print $1}')"
+  got="$(sha256sum < "${work}/${asset}" | awk '{print $1}')"
 else
-  got="$(shasum -a 256 "${work}/${asset}" | awk '{print $1}')"
+  got="$(shasum -a 256 < "${work}/${asset}" | awk '{print $1}')"
 fi
 if [ -z "$want" ] || [ "$want" != "$got" ]; then
   echo "::error::SHA-256 mismatch for ${asset}: release says '${want}', download is '${got}'"
