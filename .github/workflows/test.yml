@@ -41,9 +41,11 @@ jobs:
 
       - name: Analyse a binary through the JSON contract
         shell: bash
+        env:
+          BIN: ${{ steps.fission.outputs.path }}
         run: |
-          exe="$(command -v fission_cli)"
-          if [ "$RUNNER_OS" = Windows ]; then exe="$(cygpath -w "$exe").exe"; fi
+          if [ "$RUNNER_OS" = Windows ]; then exe="${BIN}\\fission_cli.exe"; else exe="${BIN}/fission_cli"; fi
+          echo "analysing $exe"
           fission_cli --contract v1 info "$exe" --json > info.json
           python3 - <<'PY'
           import json
