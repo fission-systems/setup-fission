@@ -1,5 +1,5 @@
-name: Setup Fission Decompiler
-description: Install the Fission decompiler CLI (fission_cli) from a GitHub release, check its SHA-256 and add it to PATH.
+name: Setup Fission
+description: Install fission_cli, the Fission binary analysis toolkit, from a GitHub release, check its SHA-256 and add it to PATH.
 author: Fission Contributors
 branding:
   icon: cpu
