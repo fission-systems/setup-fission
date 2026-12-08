@@ -1,0 +1,33 @@
+name: Setup Fission Decompiler
+description: Install the Fission decompiler CLI (fission_cli) from a GitHub release, check its SHA-256 and add it to PATH.
+author: Fission Contributors
+branding:
+  icon: cpu
+  color: purple
+inputs:
+  version:
+    description: Release tag to install, for example v0.8.0, or "latest".
+    required: false
+    default: latest
+  token:
+    description: Token for the GitHub API request that resolves "latest". The default avoids anonymous rate limits.
+    required: false
+    default: ${{ github.token }}
+outputs:
+  version:
+    description: The release tag that was installed.
+    value: ${{ steps.install.outputs.version }}
+  path:
+    description: The directory that holds fission_cli (added to PATH).
+    value: ${{ steps.install.outputs.path }}
+runs:
+  using: composite
+  steps:
+    - id: install
+      shell: bash
+      env:
+        SETUP_FISSION_VERSION: ${{ inputs.version }}
+        SETUP_FISSION_TOKEN: ${{ inputs.token }}
+        SETUP_FISSION_OS: ${{ runner.os }}
+        SETUP_FISSION_ARCH: ${{ runner.arch }}
+      run: bash "$GITHUB_ACTION_PATH/install.sh"

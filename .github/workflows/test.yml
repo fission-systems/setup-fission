@@ -1,0 +1,65 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: ${{ matrix.os }} / ${{ matrix.version }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
+        version: [latest, v0.8.0]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: fission
+        uses: ./
+        with:
+          version: ${{ matrix.version }}
+
+      - name: fission_cli is on PATH and is the requested release
+        shell: bash
+        env:
+          WANT: ${{ matrix.version }}
+          GOT: ${{ steps.fission.outputs.version }}
+        run: |
+          fission_cli --version
+          test -n "$GOT"
+          if [ "$WANT" != latest ]; then test "$GOT" = "$WANT"; fi
+          fission_cli --version | grep -F "(${GOT},"
+
+      - name: Analyse a binary through the JSON contract
+        shell: bash
+        run: |
+          exe="$(command -v fission_cli)"
+          if [ "$RUNNER_OS" = Windows ]; then exe="$(cygpath -w "$exe").exe"; fi
+          fission_cli --contract v1 info "$exe" --json > info.json
+          python3 - <<'PY'
+          import json
+          d = json.load(open("info.json"))
+          assert d["ok"] is True, d
+          print(d["data"]["format"], d["data"]["arch"], d["data"]["functions"], "functions")
+          PY
+
+  bad-version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: fission
+        uses: ./
+        continue-on-error: true
+        with:
+          version: "not-a-tag"
+      - name: an invalid version fails the step
+        run: test "${{ steps.fission.outcome }}" = failure
