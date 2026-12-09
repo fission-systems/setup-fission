@@ -1,8 +1,8 @@
-# Setup Fission Decompiler
+# Setup Fission
 
 [![test](https://github.com/fission-systems/setup-fission/actions/workflows/test.yml/badge.svg)](https://github.com/fission-systems/setup-fission/actions/workflows/test.yml)
 
-A GitHub Action that installs [Fission](https://github.com/fission-systems/Fission), a decompiler CLI for agents and scripts, on a GitHub-hosted runner. It downloads the release archive for the runner, checks it against the SHA-256 that the release publishes, and puts `fission_cli` on `PATH`.
+A GitHub Action that installs [Fission](https://github.com/fission-systems/Fission), a binary analysis toolkit for agents and scripts, on a GitHub-hosted runner. It downloads the release archive for the runner, checks it against the SHA-256 that the release publishes, and puts `fission_cli` on `PATH`.
 
 Fission turns ELF, PE and Mach-O binaries into C. Every command can answer with a versioned JSON envelope (`--contract v1 --json`), so a workflow can decompile, search or check a build without screen-scraping.
 
